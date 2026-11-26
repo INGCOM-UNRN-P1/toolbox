@@ -30,7 +30,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from ecosistema import Repo, cargar, filtrar  # scripts/ecosistema.py (misma carpeta)
+from ecosistema import RAIZ_TOOLS, Repo, cargar, filtrar  # scripts/ecosistema.py (misma carpeta)
 
 INICIO = "<!-- p1:referencia:inicio — generado por p1-tools/scripts/readme_generado.py: no editar a mano -->"
 FIN = "<!-- p1:referencia:fin -->"
@@ -274,9 +274,14 @@ def con_bloque(texto: str, nuevo: str) -> str:
     return texto.rstrip("\n") + "\n\n" + nuevo
 
 
+def _carpeta_repo(raiz: Path, repo: Repo) -> Path:
+    ruta = raiz / repo.ruta
+    return ruta if ruta.is_dir() else raiz / repo.nombre
+
+
 def seleccion(repos: list[Repo], nombres: list[str], raiz: Path) -> list[Repo]:
     activos = [r for r in filtrar(repos, estados=["activo"]) if r.tipo == "cli"
-               and (raiz / r.ruta / "README.md").is_file() and all(shutil.which(e) for e in r.ejecutables)]
+               and (_carpeta_repo(raiz, r) / "README.md").is_file() and all(shutil.which(e) for e in r.ejecutables)]
     return [r for r in activos if not nombres or r.nombre in nombres]
 
 
@@ -284,7 +289,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("accion", choices=["actualizar", "verificar"])
     parser.add_argument("herramientas", nargs="*")
-    parser.add_argument("--raiz", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--raiz", type=Path, default=RAIZ_TOOLS)
     parser.add_argument("--manifiesto", type=Path)
     # intermixed: las herramientas pueden ir después de --raiz/--manifiesto; con parse_args, el
     # argparse de Python 3.12.3 (Ubuntu 24.04, el del CI) las rechazaba («unrecognized arguments»).
@@ -292,9 +297,10 @@ def main(argv: list[str]) -> int:
     _, repos = cargar(args.manifiesto) if args.manifiesto else cargar()
     desactualizados = []
     for repo in seleccion(repos, args.herramientas, args.raiz):
-        readme = args.raiz / repo.ruta / "README.md"
+        carpeta_repo = _carpeta_repo(args.raiz, repo)
+        readme = carpeta_repo / "README.md"
         texto = readme.read_text(encoding="utf-8")
-        nuevo = con_bloque(texto, bloque(repo, python_minimo(args.raiz / repo.ruta / "pyproject.toml")))
+        nuevo = con_bloque(texto, bloque(repo, python_minimo(carpeta_repo / "pyproject.toml")))
         if nuevo == texto:
             continue
         if args.accion == "actualizar":

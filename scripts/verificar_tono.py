@@ -111,7 +111,7 @@ def revisar_herramienta(carpeta: Path) -> list[Hallazgo]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Tono de los mensajes de las CLI.")
-    parser.add_argument("--raiz", type=Path, default=ecosistema.P1_TOOLS.parent)
+    parser.add_argument("--raiz", type=Path, default=ecosistema.RAIZ_TOOLS)
     parser.add_argument("--perfil", action="append")
     parser.add_argument("herramientas", nargs="*")
     args = parser.parse_args(argv)
@@ -121,6 +121,8 @@ def main(argv: list[str] | None = None) -> int:
     total = 0
     for nombre in nombres:
         carpeta = args.raiz / rutas.get(nombre, nombre)
+        if not carpeta.is_dir():
+            carpeta = args.raiz / nombre
         if not carpeta.is_dir():
             continue
         hallazgos = revisar_herramienta(carpeta)

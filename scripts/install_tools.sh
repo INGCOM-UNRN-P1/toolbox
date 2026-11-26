@@ -48,7 +48,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="${TARGET_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+DEFAULT_ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+if [[ "$DEFAULT_ROOT_DIR" == */c/gestion ]]; then
+    DEFAULT_ROOT_DIR="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+fi
+ROOT_DIR="${TARGET_DIR:-$DEFAULT_ROOT_DIR}"
 
 if ! command -v uv &>/dev/null; then
     echo "[ERROR] 'uv' no está instalado. Instálalo con:" >&2

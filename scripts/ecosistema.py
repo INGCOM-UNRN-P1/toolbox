@@ -32,6 +32,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 P1_TOOLS = Path(__file__).resolve().parents[1]
+
+
+def _descubrir_raiz(p1_tools: Path) -> Path:
+    for ancestro in p1_tools.parents:
+        if (ancestro / "reinstalar_herramientas.py").exists() or (ancestro / "c" / "gestion" / "p1-tools").exists():
+            return ancestro
+    return p1_tools.parent
+
+
+RAIZ_TOOLS = _descubrir_raiz(P1_TOOLS)
+CATEGORIAS_RAIZ = {"c", "python", "java", "docente", "comun"}
 MANIFIESTO = P1_TOOLS / "ecosistema.toml"
 TIPOS = {"cli", "biblioteca", "extension-vscode", "apps-script", "contenido", "plantilla",
          "libreria-c", "ejemplo", "entorno", "documentacion", "android", "especificacion",
@@ -387,6 +398,36 @@ def copias_de_catedra(raiz: Path, repos: list[Repo]) -> tuple[list[str], list[st
     return problemas, avisos
 
 
+def candidatos_locales(raiz: Path) -> list[Path]:
+    """Carpetas locales candidatas a repositorio (soporta disposición plana o anidada)."""
+    candidatos: list[Path] = []
+    for p in sorted(raiz.iterdir()):
+        if not p.is_dir() or p.name.startswith(".") or p.name in NO_SON_REPOS:
+            continue
+        if p.name in CATEGORIAS_RAIZ:
+            for sub in sorted(p.iterdir()):
+                if not sub.is_dir() or sub.name.startswith("."):
+                    continue
+                for repo_dir in sorted(sub.iterdir()):
+                    if not repo_dir.is_dir() or repo_dir.name.startswith("."):
+                        continue
+                    candidatos.append(repo_dir)
+                    if repo_dir.name == "corpus":
+                        for child in sorted(repo_dir.iterdir()):
+                            if child.is_dir() and not child.name.startswith(".") and (child / ".git").exists():
+                                candidatos.append(child)
+        else:
+            candidatos.append(p)
+            if p.name == "corpus":
+                for child in sorted(p.iterdir()):
+                    if child.is_dir() and not child.name.startswith(".") and (child / ".git").exists():
+                        candidatos.append(child)
+    for sub in ("plantillas", "librerias"):
+        if (raiz / sub).is_dir():
+            candidatos += [p for p in sorted((raiz / sub).iterdir()) if p.is_dir()]
+    return sorted(set(candidatos))
+
+
 def cmd_verificar(args, repos: list[Repo]) -> int:
     raiz = Path(args.raiz).resolve()
     problemas: list[str] = []
@@ -394,12 +435,8 @@ def cmd_verificar(args, repos: list[Repo]) -> int:
     por_ruta = {r.ruta: r for r in repos}
 
     # 1. Todo repo local con pyproject o .git debe figurar en el manifiesto.
-    candidatos = [p for p in raiz.iterdir() if p.is_dir() and not p.name.startswith(".")]
-    for sub in ("plantillas", "librerias"):
-        if (raiz / sub).is_dir():
-            candidatos += [p for p in (raiz / sub).iterdir() if p.is_dir()]
-    for carpeta in sorted(candidatos):
-        rel = str(carpeta.relative_to(raiz))
+    for carpeta in candidatos_locales(raiz):
+        rel = carpeta.relative_to(raiz).as_posix()
         if carpeta.name in NO_SON_REPOS or rel in NO_SON_REPOS:
             continue
         if ((carpeta / "pyproject.toml").exists() or (carpeta / ".git").exists()) and rel not in por_ruta:
@@ -446,7 +483,10 @@ def cmd_verificar(args, repos: list[Repo]) -> int:
 
     # 3. La copia del manifiesto que mother incluye (la usa con --sin-red y sin conexión) tiene
     #    que ser esta: si quedó vieja, mother instala o salta repos con estados viejos (N-ECO-25).
-    copia_mother = raiz / "mother" / "src" / "mother" / "ecosistema.toml"
+    ruta_mother = next((r.ruta for r in repos if r.nombre == "mother"), "mother")
+    copia_mother = raiz / ruta_mother / "src" / "mother" / "ecosistema.toml"
+    if not copia_mother.exists():
+        copia_mother = raiz / "mother" / "src" / "mother" / "ecosistema.toml"
     if copia_mother.exists() and copia_mother.read_bytes() != Path(args.manifiesto).read_bytes():
         problemas.append(f"mother: la copia incluida ({copia_mother.relative_to(raiz)}) difiere de "
                          f"{args.manifiesto}; actualizala copiando el manifiesto encima")
@@ -602,12 +642,12 @@ def main(argv: list[str]) -> int:
     p_sistema.add_argument("--perfil", action="append")
 
     p_verificar = sub.add_parser("verificar")
-    p_verificar.add_argument("--raiz", default=str(P1_TOOLS.parent))
+    p_verificar.add_argument("--raiz", default=str(RAIZ_TOOLS))
     p_verificar.add_argument("--estricto", action="store_true",
                              help="un repo activo sin clonar es error y los pines a otras herramientas tienen que existir")
 
     p_tablero = sub.add_parser("tablero", help="estado de cada repositorio: versión, tag, commits sin push, CI")
-    p_tablero.add_argument("--raiz", default=str(P1_TOOLS.parent))
+    p_tablero.add_argument("--raiz", default=str(RAIZ_TOOLS))
     p_tablero.add_argument("--perfil", action="append")
     p_tablero.add_argument("--ci", action="store_true", help="consultar con gh el último CI de main (Linux y Windows)")
     p_tablero.add_argument("--json", action="store_true")

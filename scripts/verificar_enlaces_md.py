@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-from ecosistema import cargar  # scripts/ecosistema.py (misma carpeta)
+from ecosistema import RAIZ_TOOLS, cargar  # scripts/ecosistema.py (misma carpeta)
 
 P1_TOOLS = Path(__file__).resolve().parents[1]
 IGNORAR = {".git", "node_modules", ".venv", "venv", "_build", "build", "dist", "site-packages", "__pycache__",
@@ -83,7 +83,7 @@ def archivos_md(raiz: Path) -> list[Path]:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("rutas", nargs="*", type=Path)
-    parser.add_argument("--raiz", type=Path, default=P1_TOOLS.parent)
+    parser.add_argument("--raiz", type=Path, default=RAIZ_TOOLS)
     parser.add_argument("--solo-absolutos", action="store_true", help="reportar solo enlaces absolutos o file://")
     parser.add_argument("--excluir", action="append", default=[], metavar="REPO",
                         help="no revisar este repo del manifiesto (se puede repetir)")

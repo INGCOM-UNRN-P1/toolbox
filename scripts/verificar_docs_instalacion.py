@@ -44,16 +44,17 @@ EXCLUIR_ARCHIVOS = {"qol.md", "CHANGELOG.md", "publicar.md"}
 def nombres_propios(raiz: Path) -> set[str]:
     """Nombres de paquete y de ejecutable de las herramientas del ecosistema."""
     nombres = set(NOMBRES_EXTRA)
-    for pyproject in raiz.glob("*/pyproject.toml"):
-        try:
-            datos = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-        except (OSError, tomllib.TOMLDecodeError):
-            continue
-        proyecto = datos.get("project", {})
-        if proyecto.get("name"):
-            nombres.add(proyecto["name"].lower())
-        nombres.update(s.lower() for s in proyecto.get("scripts", {}))
-        nombres.add(pyproject.parent.name.lower())
+    for patron in ("*/pyproject.toml", "*/*/*/pyproject.toml"):
+        for pyproject in raiz.glob(patron):
+            try:
+                datos = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            except (OSError, tomllib.TOMLDecodeError):
+                continue
+            proyecto = datos.get("project", {})
+            if proyecto.get("name"):
+                nombres.add(proyecto["name"].lower())
+            nombres.update(s.lower() for s in proyecto.get("scripts", {}))
+            nombres.add(pyproject.parent.name.lower())
     return nombres
 
 
@@ -92,12 +93,32 @@ def revisar(rutas: list[Path], nombres: set[str]) -> list[str]:
     return hallazgos
 
 
+def _raiz_por_defecto() -> Path:
+    scripts_dir = Path(__file__).resolve().parent
+    if str(scripts_dir) not in sys.path:
+        sys.path.insert(0, str(scripts_dir))
+    try:
+        from ecosistema import RAIZ_TOOLS
+        return RAIZ_TOOLS
+    except Exception:
+        return Path(__file__).resolve().parents[2]
+
+
 def main(argv: list[str]) -> int:
-    raiz = Path(__file__).resolve().parents[2]
+    raiz = _raiz_por_defecto()
     if argv[:1] == ["--raiz"] and len(argv) >= 2:
         raiz = Path(argv[1]).resolve()
         argv = argv[2:]
-    directorios = [Path(a).resolve() for a in argv] or sorted(p for p in raiz.iterdir() if p.is_dir())
+    directorios = [Path(a).resolve() for a in argv]
+    if not directorios:
+        scripts_dir = Path(__file__).resolve().parent
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        try:
+            from ecosistema import candidatos_locales
+            directorios = candidatos_locales(raiz)
+        except Exception:
+            directorios = sorted(p for p in raiz.iterdir() if p.is_dir())
     hallazgos = revisar(directorios, nombres_propios(raiz))
     for h in hallazgos:
         print(h)

@@ -7,14 +7,16 @@
 
 mother_cmd() {
     local raiz="$1" manifiesto="$2"
-    if [ -f "$raiz/mother/src/mother/__main__.py" ]; then
+    if [ -f "$raiz/c/gestion/mother/src/mother/__main__.py" ]; then
+        MOTHER=(env "PYTHONPATH=$raiz/c/gestion/mother/src" python3 -m mother)
+    elif [ -f "$raiz/mother/src/mother/__main__.py" ]; then
         MOTHER=(env "PYTHONPATH=$raiz/mother/src" python3 -m mother)
     elif command -v mother &>/dev/null; then
         MOTHER=(mother)
     elif command -v uvx &>/dev/null; then
         MOTHER=(uvx --from "git+https://github.com/INGCOM-UNRN-P1/mother" mother)
     else
-        echo "[ERROR] No se encontró mother (ni clonado en $raiz/mother, ni instalado, ni uv para traerlo)." >&2
+        echo "[ERROR] No se encontró mother (ni clonado en $raiz, ni instalado, ni uv para traerlo)." >&2
         return 1
     fi
     MOTHER+=(--manifiesto "$manifiesto")

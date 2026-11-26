@@ -37,22 +37,25 @@ def herramientas_del_ecosistema() -> list[str]:
     import tomllib
 
     nombres = set()
+    raiz_tools = RAIZ_P1.parent
     try:
         if str(RAIZ_P1 / "scripts") not in sys.path:
             sys.path.insert(0, str(RAIZ_P1 / "scripts"))
-        from ecosistema import cargar, filtrar
+        from ecosistema import RAIZ_TOOLS, cargar, filtrar
+        raiz_tools = RAIZ_TOOLS
         _, repos = cargar()
         for r in filtrar(repos, estados=["activo"]):
             nombres.update(r.ejecutables)
     except Exception:
         pass
 
-    for pyproject in RAIZ_P1.parent.glob("*/pyproject.toml"):
-        try:
-            scripts = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("project", {}).get("scripts", {})
-        except (OSError, tomllib.TOMLDecodeError):
-            continue
-        nombres.update(scripts)
+    for patron in ("*/pyproject.toml", "*/*/*/pyproject.toml"):
+        for pyproject in raiz_tools.glob(patron):
+            try:
+                scripts = tomllib.loads(pyproject.read_text(encoding="utf-8")).get("project", {}).get("scripts", {})
+            except (OSError, tomllib.TOMLDecodeError):
+                continue
+            nombres.update(scripts)
     return sorted(n for n in nombres if shutil.which(n))
 
 

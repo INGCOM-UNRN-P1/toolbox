@@ -51,7 +51,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE_DIR="${TARGET_DIR:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+DEFAULT_BASE_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+if [[ "$DEFAULT_BASE_DIR" == */c/gestion ]]; then
+    DEFAULT_BASE_DIR="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+fi
+BASE_DIR="${TARGET_DIR:-$DEFAULT_BASE_DIR}"
 
 # La lista sale del manifiesto único ecosistema.toml (N-P1TOOLS-02): cada
 # línea es "carpeta url". Incluye plantillas y librerías (carpetas anidadas).

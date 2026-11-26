@@ -17,7 +17,11 @@ set -euo pipefail
 # Sale con 0 si está todo lo requerido y con 1 si falta algo.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEFAULT_ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+if [[ "$DEFAULT_ROOT_DIR" == */c/gestion ]]; then
+    DEFAULT_ROOT_DIR="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+fi
 # shellcheck source=_mother.sh
 source "$SCRIPT_DIR/_mother.sh"
-mother_cmd "$(cd "$SCRIPT_DIR/../.." && pwd)" "$SCRIPT_DIR/../ecosistema.toml" || exit 1
+mother_cmd "$DEFAULT_ROOT_DIR" "$SCRIPT_DIR/../ecosistema.toml" || exit 1
 exec "${MOTHER[@]}" doctor "$@"

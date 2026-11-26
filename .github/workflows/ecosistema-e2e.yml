@@ -71,7 +71,7 @@ jobs:
       # comprueba en cada repo que el tag exista y que no haya una rama con ese nombre.
       - name: Matriz del cuatrimestre sin ramas mutables (mother auditar)
         run: |
-          PYTHONPATH="$RUNNER_TEMP/ecosistema/mother/src" \
+          PYTHONPATH="$RUNNER_TEMP/ecosistema/c/gestion/mother/src" \
             python3 -m mother --manifiesto ecosistema.toml auditar --remoto
 
       - name: Instrucciones de instalación solo desde git
@@ -123,7 +123,7 @@ jobs:
       # con la forma común (archivo relativo, claves, severidades y categorías), la que lee jonesy.
       - name: Salidas JSON con la forma común de hallazgos (yutani.hallazgos)
         run: |
-          uv run --no-project --with "yutani @ git+https://github.com/INGCOM-UNRN-P1/yutani" \
+          uv run --no-project --with "yutani @ git+https://github.com/INGCOM-UNRN/yutani" \
             python3 scripts/verificar_salidas_json.py
 
       - name: Comandos citados en skills y manuales
