@@ -11,7 +11,7 @@ Multi-channel batch autograder and submission manager for C programming courses 
 La herramienta se distribuye como un paquete estándar gestionado con `uv`:
 
 ```bash
-uv tool install "dredd[ecosistema,guias] @ git+https://github.com/INGCOM-UNRN-P1/dredd"
+uv tool install "dredd[ecosistema,guias] @ git+https://github.com/INGCOM-UNRN/dredd"
 ```
 
 ## 🚀 Guía de Uso
@@ -25,7 +25,7 @@ dredd --help
 ### Comandos
 
 La tabla de comandos y opciones está en la **Referencia rápida** del
-[README](https://github.com/INGCOM-UNRN-P1/dredd#referencia-rápida), generada desde `dredd --help` y verificada en el CI
+[README](https://github.com/INGCOM-UNRN/dredd#referencia-rápida), generada desde `dredd --help` y verificada en el CI
 para que no quede desactualizada. La ayuda de cada comando: `dredd <comando> -h`.
 
 ## ⚙️ Configuración y Opciones
