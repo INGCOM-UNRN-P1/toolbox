@@ -5,7 +5,7 @@ Orquestador pedagógico de verificación para Python (e incluye `daedalus-py`, `
 ## Instalación
 
 ```bash
-uv tool install git+https://github.com/INGCOM-UNRN-PII/ripley-py
+uv tool install git+https://github.com/INGCOM-UNRN/ripley-py
 ```
 
 ## Uso básico
