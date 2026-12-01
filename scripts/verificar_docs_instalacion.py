@@ -115,8 +115,14 @@ def main(argv: list[str]) -> int:
         if str(scripts_dir) not in sys.path:
             sys.path.insert(0, str(scripts_dir))
         try:
-            from ecosistema import candidatos_locales
-            directorios = candidatos_locales(raiz)
+            from ecosistema import cargar, candidatos_locales
+            _, repos = cargar()
+            ajenos = {
+                (raiz / r.ruta).resolve()
+                for r in repos
+                if r.estado in ("ajeno", "retirado")
+            }
+            directorios = [d for d in candidatos_locales(raiz) if d.resolve() not in ajenos]
         except Exception:
             directorios = sorted(p for p in raiz.iterdir() if p.is_dir())
     hallazgos = revisar(directorios, nombres_propios(raiz))
