@@ -93,7 +93,10 @@ def main(argv: list[str]) -> int:
         repos = args.rutas
     else:
         _, manifiesto = cargar()
-        repos = [args.raiz / r.ruta for r in manifiesto if r.estado != "ajeno" and (args.raiz / r.ruta).is_dir()
+        repos = [args.raiz / r.ruta for r in manifiesto
+                 if r.estado not in ("ajeno", "retirado")
+                 and r.tipo not in ("contenido", "binario")
+                 and (args.raiz / r.ruta).is_dir()
                  and r.nombre not in args.excluir]
 
     total = 0
