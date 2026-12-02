@@ -867,3 +867,18 @@ def test_revisar_gobernanza_org():
     assert ecosistema.revisar_gobernanza_org(ok_py) is None
     assert ecosistema.revisar_gobernanza_org(ajeno) is None
     assert "INGCOM-UNRN-PII" in (ecosistema.revisar_gobernanza_org(mal_java) or "")
+
+
+def test_verificar_acepta_repos_de_manifiestos_hermanos(tmp_path):
+    (tmp_path / "python/gestion/toolbox").mkdir(parents=True)
+    (tmp_path / "python/satelites/ripley-py/.git").mkdir(parents=True)
+    (tmp_path / "python/gestion/toolbox/ecosistema.toml").write_text(
+        '[perfiles]\n[ [repo] ]\n'.replace("[ [", "[[").replace("] ]", "]]")
+        + 'nombre = "ripley-py"\ncarpeta = "python/satelites/ripley-py"\n'
+        'url = "https://github.com/INGCOM-UNRN/ripley-py"\ntipo = "contenido"\nestado = "activo"\n',
+        encoding="utf-8",
+    )
+    manif = tmp_path / "ecosistema.toml"
+    manif.write_text("[perfiles]\n", encoding="utf-8")
+    args = type("A", (), {"raiz": str(tmp_path), "manifiesto": str(manif), "estricto": False})()
+    assert ecosistema.cmd_verificar(args, []) == 0

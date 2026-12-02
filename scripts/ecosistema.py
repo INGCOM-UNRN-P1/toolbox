@@ -454,13 +454,18 @@ def cmd_verificar(args, repos: list[Repo]) -> int:
     problemas: list[str] = []
     avisos: list[str] = []
     por_ruta = {r.ruta: r for r in repos}
+    rutas_conocidas = set(por_ruta)
+    for rel_hermano in ("python/gestion/toolbox/ecosistema.toml", "java/gestion/toolbox/ecosistema.toml"):
+        hermano = raiz / rel_hermano
+        if hermano.is_file():
+            rutas_conocidas.update(r.ruta for r in cargar(hermano)[1])
 
-    # 1. Todo repo local con pyproject o .git debe figurar en el manifiesto.
+    # 1. Todo repo local con pyproject o .git debe figurar en el manifiesto (propio o de su ORG).
     for carpeta in candidatos_locales(raiz):
         rel = carpeta.relative_to(raiz).as_posix()
         if carpeta.name in NO_SON_REPOS or rel in NO_SON_REPOS:
             continue
-        if ((carpeta / "pyproject.toml").exists() or (carpeta / ".git").exists()) and rel not in por_ruta:
+        if ((carpeta / "pyproject.toml").exists() or (carpeta / ".git").exists()) and rel not in rutas_conocidas:
             problemas.append(f"{rel}: existe en {raiz} pero no figura en ecosistema.toml")
 
     # 2. Coherencia de cada entrada con su repo local.
