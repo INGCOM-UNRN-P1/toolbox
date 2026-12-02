@@ -853,3 +853,17 @@ def test_tono_sale_con_1_si_encuentra_algo(tmp_path, capsys):
     assert "lazo «bucle»" in capsys.readouterr().out
     (carpeta / "m.py").write_text('MENSAJE = "Revisá el lazo de la función."\n', encoding="utf-8")
     assert verificar_tono.main(["--raiz", str(tmp_path), "ripley"]) == 0
+
+
+def test_revisar_gobernanza_org():
+    ok_java = ecosistema.Repo("rj", "cli", "activo", "https://github.com/INGCOM-UNRN-PII/ripley-java",
+                              "java/satelites/ripley-java")
+    mal_java = ecosistema.Repo("rj", "cli", "activo", "https://github.com/INGCOM-UNRN/ripley-java",
+                               "java/satelites/ripley-java")
+    ok_py = ecosistema.Repo("rp", "cli", "activo", "https://github.com/INGCOM-UNRN/ripley-py",
+                            "python/satelites/ripley-py")
+    ajeno = ecosistema.Repo("x", "cli", "ajeno", "https://github.com/otro/x", "python/satelites/x")
+    assert ecosistema.revisar_gobernanza_org(ok_java) is None
+    assert ecosistema.revisar_gobernanza_org(ok_py) is None
+    assert ecosistema.revisar_gobernanza_org(ajeno) is None
+    assert "INGCOM-UNRN-PII" in (ecosistema.revisar_gobernanza_org(mal_java) or "")

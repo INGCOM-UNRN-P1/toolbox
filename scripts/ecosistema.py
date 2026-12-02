@@ -313,6 +313,27 @@ def revisar_urls(proyecto: dict, url: str) -> list[str]:
     return [f"[project.urls] no apunta al repositorio del manifiesto ({url}): {', '.join(ajenas)}"] if ajenas else []
 
 
+ORG_POR_PREFIJO = {
+    "c/": "INGCOM-UNRN-P1",
+    "java/": "INGCOM-UNRN-PII",
+    "python/": "INGCOM-UNRN",
+    "comun/": "INGCOM-UNRN",
+}
+
+
+def revisar_gobernanza_org(repo: Repo) -> str | None:
+    """Verifica la convención de organización GitHub por lenguaje/carpeta (DES4/DES8)."""
+    if repo.estado in ("ajeno", "retirado") or "github.com/" not in repo.url:
+        return None
+    esperada = next((org for pref, org in ORG_POR_PREFIJO.items() if repo.ruta.startswith(pref)), None)
+    if not esperada:
+        return None
+    org_actual = repo.url.split("github.com/", 1)[1].split("/", 1)[0]
+    if org_actual != esperada:
+        return f"{repo.nombre}: carpeta {repo.ruta} corresponde a {esperada}, pero declara {org_actual}"
+    return None
+
+
 def _commit_existe(carpeta: Path, ref: str) -> bool:
     return subprocess.run(["git", "-C", str(carpeta), "cat-file", "-e", f"{ref}^{{commit}}"],
                           capture_output=True).returncode == 0
@@ -444,6 +465,12 @@ def cmd_verificar(args, repos: list[Repo]) -> int:
 
     # 2. Coherencia de cada entrada con su repo local.
     for repo in repos:
+        aviso_org = revisar_gobernanza_org(repo)
+        if aviso_org:
+            if repo.nombre == "manual-herramientas":
+                avisos.append(aviso_org)
+            else:
+                problemas.append(aviso_org)
         carpeta = raiz / repo.ruta
         if not carpeta.is_dir():
             # Sin url o con esos estados no se clonan (o son ajenos/privados): que falten es lo esperado.
