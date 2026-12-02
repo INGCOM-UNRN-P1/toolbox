@@ -114,7 +114,7 @@ python3 scripts/ecosistema.py tablero --perfil aula --json
 python3 scripts/ecosistema.py verificar --estricto # lo que corre el CI de los lunes: además, repos sin clonar y pines a commits que no existen
 ```
 
-Y por otro lado, ¡se aceptan contribuciones!
+Y, por otro lado, ¡se aceptan contribuciones!
 
 ## Contacto
 
