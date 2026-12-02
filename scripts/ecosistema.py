@@ -473,7 +473,7 @@ def cmd_verificar(args, repos: list[Repo]) -> int:
         aviso_org = revisar_gobernanza_org(repo)
         if aviso_org:
             if repo.nombre == "manual-herramientas":
-                avisos.append(aviso_org)
+                print(f"· {aviso_org}")
             else:
                 problemas.append(aviso_org)
         carpeta = raiz / repo.ruta
