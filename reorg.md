@@ -5,7 +5,7 @@
 | Dimensión | `p1-tools` | `mother` |
 | :--- | :--- | :--- |
 | **Naturaleza** | Meta-repositorio de gobernanza, especificación y CI del ecosistema C. | Herramienta CLI ejecutable (`uv tool` / zipapp `mother.pyz`). |
-| **Rol** | Define la fuente de verdad ([ecosistema.toml](file:///home/mrtin/dev/tools/p1-tools/ecosistema.toml)), los lineamientos arquitectónicos ([LINEAMIENTOS.md](file:///home/mrtin/dev/tools/p1-tools/LINEAMIENTOS.md)) y los manuales globales. | Consume `ecosistema.toml` para instalar, actualizar, diagnosticar y auditar versiones de paquetes en la máquina local o CI. |
+| **Rol** | Define la fuente de verdad ([ecosistema.toml](ecosistema.toml)), los lineamientos arquitectónicos ([LINEAMIENTOS.md](LINEAMIENTOS.md)) y los manuales globales. | Consume `ecosistema.toml` para instalar, actualizar, diagnosticar y auditar versiones de paquetes en la máquina local o CI. |
 | **Dependencia** | Contiene los scripts de verificación (`ecosistema.py`, `verificar_contrato_cli.py`, `benchmark_satelites.py`). | Reemplaza a los antiguos scripts bash (`clone_repos.sh`, `install_tools.sh`, `health_check.sh`) delegando en `uv`. |
 
 ---
